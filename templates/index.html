@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Master Tips Predictor</title>
+<style>
+  body { font-family: system-ui; background: #0f172a; color: #e2e8f0; padding: 16px; margin: 0; }
+  h1 { font-size: 20px; }
+  .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+  .pos { color: #22c55e; font-weight: bold; }
+  .small { font-size: 12px; color: #94a3b8; }
+  button { background: #22c55e; color: #000; border: none; padding: 12px; border-radius: 8px; font-weight: bold; width: 100%; font-size: 16px; }
+  #loading { display: none; text-align: center; padding: 20px; }
+</style>
+</head>
+<body>
+<h1>⚽ Master Tips Predictor</h1>
+<p class="small">Masoko yenye EV+ (model Poisson). 18+. Hakuna ushindi wa uhakika.</p>
+<button onclick="loadPicks()">Sasisha (Refresh)</button>
+<div id="loading">Inachukua data...</div>
+<div id="results"></div>
+
+<script>
+async function loadPicks() {
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('results').innerHTML = '';
+  try {
+    const res = await fetch('/api/picks');
+    const data = await res.json();
+    const container = document.getElementById('results');
+    if (data.picks.length === 0) {
+      container.innerHTML = '<div class="card">Hakuna masoko yenye EV+ kwa sasa.</div>';
+    } else {
+      container.innerHTML = data.picks.map(p => `
+        <div class="card">
+          <strong>${p.match}</strong><br>
+          ${p.market} @ ${p.odds}<br>
+          <span class="small">Model: ${(p.prob*100).toFixed(0)}%</span>
+          <span class="pos"> | EV ${(p.ev*100).toFixed(1)}%</span>
+        </div>
+      `).join('');
+    }
+  } catch (e) {
+    document.getElementById('results').innerHTML = '<div class="card">Hitilafu: ' + e.message + '</div>';
+  }
+  document.getElementById('loading').style.display = 'none';
+}
+loadPicks();
+</script>
+</body>
+</html>
